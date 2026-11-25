@@ -25,7 +25,7 @@
       floatSpeedX: 0.0008, floatSpeedY: 0.0011,
       floatPhaseX: 0, floatPhaseY: 0.5,
     },
-    { // arkives — top-right-ish
+    { // contact — top-right-ish
       homeX: 0.16, homeY: -0.14,
       width: Math.round(200 * scale), height: Math.round(100 * scale),
       rotation: 1.2,
@@ -33,16 +33,16 @@
       floatSpeedX: 0.0012, floatSpeedY: 0.0007,
       floatPhaseX: 1.2, floatPhaseY: 2.1,
     },
-    { // about — bottom-left-ish
-      homeX: -0.15, homeY: 0.12,
+    { // about — bottom-right-ish
+      homeX: 0.18, homeY: 0.16,
       width: Math.round(230 * scale), height: Math.round(100 * scale),
       rotation: 0.7,
       floatAmpX: 3.5, floatAmpY: 5,
       floatSpeedX: 0.0009, floatSpeedY: 0.001,
       floatPhaseX: 2.5, floatPhaseY: 0.8,
     },
-    { // products — bottom-right-ish
-      homeX: 0.18, homeY: 0.16,
+    { // products — bottom-left-ish
+      homeX: -0.15, homeY: 0.12,
       width: Math.round(190 * scale), height: Math.round(100 * scale),
       rotation: -2.3,
       floatAmpX: 5, floatAmpY: 3,
@@ -193,6 +193,11 @@
       var href = card.getAttribute('href');
       if (href && href !== '#') {
         window.location.href = href;
+      } else if (card.tagName === 'BUTTON') {
+        // Button cards (contact) open via a synthetic click, so a drag
+        // never triggers them and touch taps still work
+        card._hubClick = true;
+        card.click();
       }
     }
 
@@ -228,6 +233,14 @@
       var state = cardStates[idx];
       if (state && state.wasDragged) {
         e.preventDefault();
+      }
+      // Button cards: only let through clicks from pointerup or keyboard
+      if (card.tagName === 'BUTTON') {
+        if (card._hubClick || e.detail === 0) {
+          card._hubClick = false;
+        } else {
+          e.stopImmediatePropagation();
+        }
       }
     });
   });
