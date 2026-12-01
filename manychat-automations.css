@@ -1,0 +1,753 @@
+/* ========================================
+   MANYCHAT-AUTOMATIONS.CSS — private page, direct-link only
+   Paper bg + cursor from the homepage system. Every outline on this
+   page is a pen sketch drawn by vendor/drawably (MIT), themed with the
+   site's own ink (green-dark) and paper (beige). No new tokens.
+   1. Gate: four floating pieces + code field
+   2. Page: hero + one sketched card per automation
+   ======================================== */
+
+/* The deck parks cards off both edges: never let them add sideways scroll */
+html {
+  overflow-x: clip;
+}
+
+/* Let the paper-texture canvas show through */
+.mc-body {
+  background: transparent;
+  overflow-x: clip;
+
+  /* drawably theme: site ink on site paper */
+  --drawably-stroke: var(--green-dark);
+  --drawably-fill: var(--green-dark);
+  --drawably-paper: var(--bg);
+  --drawably-error: var(--red);
+  --drawably-success: var(--green);
+  --drawably-width: 2;
+}
+
+/* drawably defaults to Inter: keep the site's own type */
+.mc-body .drawably-host,
+.mc-body .drawably-button {
+  font-family: inherit;
+}
+
+.mc-body.is-locked {
+  overflow: hidden;
+}
+
+/* Fixed footer is a transparent bar: clicks pass through except links */
+.hub-footer {
+  pointer-events: none;
+}
+
+.hub-footer a {
+  pointer-events: auto;
+}
+
+/* ==============================
+   GATE
+   ============================== */
+.mc-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* piece edge length, read by manychat-automations.js */
+  --piece: clamp(84px, 13vw, 168px);
+}
+
+/* --- Pieces ---
+   Outer box: placed in a corner; JS moves it with transform.
+   Inner body: carries the tilt, the float and the sketch. */
+.mc-piece {
+  position: absolute;
+  width: var(--piece);
+  height: var(--piece);
+  /* --mc-ease is set by JS: the same curve cut into 12 held frames a
+     second, so the travel reads as hand animation, not a tween */
+  transition: transform 1050ms var(--mc-ease, cubic-bezier(0.7, 0, 0.2, 1)),
+              opacity 700ms steps(8, end);
+  will-change: transform;
+}
+
+.mc-piece--tl { left: 20%;  top: 22%;    --tilt: -19deg; --float: 4.4s; --delay: -1.2s; }
+.mc-piece--tr { right: 18%; top: 11%;    --tilt: 15deg;  --float: 4.8s; --delay: -4s; }
+.mc-piece--bl { left: 25%;  bottom: 14%; --tilt: 9deg;   --float: 5.2s;   --delay: -2.6s; }
+.mc-piece--br { right: 22%; bottom: 19%; --tilt: -7deg;  --float: 4s;   --delay: -5.5s; }
+
+.mc-piece__body {
+  width: 100%;
+  height: 100%;
+  rotate: var(--tilt);
+  /* steps(): each leg of the float is held on ~12 frames a second */
+  animation: mc-float var(--float) steps(19, end) var(--delay) infinite;
+  --drawably-width: 3;
+}
+
+/* the pen line redraws about twice as often as drawably's default */
+.mc-piece .drawably-svg {
+  animation-duration: 520ms;
+}
+
+/* paper fill so a piece covers what is behind it once they stack */
+.mc-piece .drawably-svg path.mc-piece__fill {
+  fill: var(--bg-elevated);
+  stroke: none;
+}
+
+/* solid paper inside the sketched cards: nothing shows through */
+.mc-body .drawably-svg path.mc-fill {
+  fill: var(--bg);
+  stroke: none;
+}
+
+/* floating icons stay off the gate so the puzzle reads clean */
+.mc-body .floating-icons-layer {
+  transition: opacity 900ms var(--ease-out);
+}
+
+.mc-body.is-locked .floating-icons-layer {
+  opacity: 0;
+}
+
+@keyframes mc-float {
+  0%, 100% { translate: 0 0;      rotate: var(--tilt); }
+  35%      { translate: 8px -14px; rotate: calc(var(--tilt) + 4deg); }
+  70%      { translate: -7px 10px; rotate: calc(var(--tilt) - 3.5deg); }
+}
+
+/* right code: pieces rattle in place, small and on twelves... */
+.mc-piece.is-shaking .mc-piece__body {
+  animation: mc-shake 333ms step-end infinite;
+}
+
+@keyframes mc-shake {
+  0%   { translate: -1.5px 0.5px; rotate: calc(var(--tilt) - 1.1deg); }
+  25%  { translate: 1.5px -1px;   rotate: calc(var(--tilt) + 1.1deg); }
+  50%  { translate: -1px -1.5px;  rotate: calc(var(--tilt) - 0.6deg); }
+  75%  { translate: 1px 1.5px;    rotate: calc(var(--tilt) + 0.6deg); }
+}
+
+/* ...then square up while the outer box travels to the centre */
+.mc-piece.is-solving .mc-piece__body {
+  animation: none;
+  rotate: 0deg;
+  translate: 0 0;
+  transition: rotate 1050ms var(--mc-ease, cubic-bezier(0.7, 0, 0.2, 1));
+}
+
+/* the click when the last piece lands: six held frames */
+.mc-piece.is-seated .mc-piece__body {
+  animation: mc-seat 500ms step-end;
+}
+
+@keyframes mc-seat {
+  0%   { scale: 1; }
+  17%  { scale: 0.96; }
+  34%  { scale: 0.93; }
+  51%  { scale: 0.97; }
+  68%  { scale: 1.02; }
+  85%  { scale: 1; }
+}
+
+/* --- Code field --- */
+.mc-gate__form {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out);
+}
+
+.mc-gate.is-solved .mc-gate__form {
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+
+.mc-gate__label {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--green-dark);
+}
+
+.mc-gate__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mc-gate__field {
+  width: min(320px, 62vw);
+  --drawably-width: 3;
+}
+
+.mc-gate__field input {
+  /* 16px+ stops iOS zooming on focus */
+  font-size: var(--text-lg);
+  letter-spacing: 0.3em;
+  color: var(--green-dark);
+  padding: var(--space-3) var(--space-4);
+  caret-color: var(--accent);
+}
+
+/* one clean line like the pieces: the caret already shows focus, and the
+   extra focus sketch made the bar read heavier than everything else */
+.mc-gate__field .drawably-svg .drawably-focus {
+  display: none;
+}
+
+.mc-gate__go {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  --drawably-width: 3;
+}
+
+.mc-gate__hint {
+  font-size: var(--text-sm);
+  color: var(--text-faint);
+  min-height: 1.6em;
+}
+
+.mc-gate__noscript {
+  position: absolute;
+  bottom: var(--space-16);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* wrong code: the field shakes its head and the ink turns red */
+.mc-gate.is-wrong .mc-gate__row {
+  animation: mc-nope 380ms var(--ease-out);
+  --drawably-ink: var(--red);
+}
+
+.mc-gate.is-wrong .mc-gate__hint {
+  color: var(--red);
+}
+
+@keyframes mc-nope {
+  0%, 100% { translate: 0 0; }
+  20%      { translate: -9px 0; }
+  40%      { translate: 8px 0; }
+  60%      { translate: -5px 0; }
+  80%      { translate: 3px 0; }
+}
+
+/* ==============================
+   BACK TO HOME (universal pattern)
+   ============================== */
+.mc-back {
+  position: fixed;
+  top: var(--space-6);
+  left: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  z-index: 10;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.mc-back:hover {
+  color: var(--accent);
+}
+
+/* ==============================
+   PAGE
+   ============================== */
+.mc {
+  position: relative;
+  z-index: 3;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-8) var(--space-24);
+}
+
+.mc.is-revealing {
+  animation: mc-reveal 450ms var(--ease-spring) both;
+}
+
+@keyframes mc-reveal {
+  from { opacity: 0; scale: 0.92; }
+  to   { opacity: 1; scale: 1; }
+}
+
+/* Desktop (wide screen with a mouse): the whole page (line, arrows, deck,
+   sign-off) drawn at 85%. Phones and tablets keep full size so the text
+   stays readable and the buttons stay big enough to tap. */
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .mc {
+    zoom: 0.85;
+  }
+}
+
+/* --- Deck: one automation at a time, like the campaigns deck --- */
+.mc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.mc-nav__arrow {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  --drawably-width: 3;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mc-nav__arrow:active {
+  translate: 0 1px;
+}
+
+.mc-nav__arrow:focus {
+  outline: none;
+}
+
+.mc-nav__arrow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.mc-nav__count {
+  min-width: 5.5rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--green-dark);
+}
+
+.mc-deck {
+  display: grid;
+  max-width: 560px;
+  margin: 0 auto;
+  /* how far each layer is pushed out from the centre, as a share of the
+     card's width. Under 1 means it stays tucked behind the card in front. */
+  --x1: 0.46;
+  --x2: 0.8;
+  /* vertical swipes still scroll the page; sideways ones turn the card */
+  touch-action: pan-y;
+}
+
+/* A stacked fan, like the campaigns deck. Every card sits in the same
+   cell; JS says which side it is on (--d) and how far back (data-pos).
+   Each layer back is smaller, fainter and lower in the stack, so the
+   cards overlap and foreshadow each other. --h is the front card's own
+   height, shared by all so the outlines match it. */
+.mc-deck .mc-card {
+  grid-area: 1 / 1;
+  height: var(--h, auto);
+  z-index: var(--z, 4);
+  transform: translateX(calc(var(--d, 0) * var(--x, 0) * 100%)) scale(var(--s, 1));
+  opacity: var(--a, 1);
+}
+
+/* easy ease: slow out, slow in */
+.mc-deck.is-ready .mc-card {
+  transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+              opacity 700ms cubic-bezier(0.65, 0, 0.35, 1),
+              height 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mc-deck .mc-card[data-pos="side1"] {
+  --x: var(--x1);
+  --s: 0.9;
+  --a: 0.55;
+  --z: 3;
+  cursor: pointer;
+}
+
+.mc-deck .mc-card[data-pos="side2"] {
+  --x: var(--x2);
+  --s: 0.8;
+  --a: 0.28;
+  --z: 2;
+  cursor: pointer;
+}
+
+.mc-deck .mc-card[data-pos="off"] {
+  --x: 1;
+  --s: 0.72;
+  --a: 0;
+  --z: 1;
+  pointer-events: none;
+}
+
+/* cards are the page's own beige, a step darker (--bg-surface-hover),
+   so they stand off the paper without changing hue */
+.mc-deck .mc-card > .drawably-svg path.mc-fill {
+  fill: var(--bg-surface-hover);
+}
+
+/* the DM bubble goes lighter than the card so it still reads as a bubble */
+.mc-deck .mc-bubble {
+  background: var(--bg-elevated);
+}
+
+/* text on the darker beige: the paler greens get faint there, so the
+   card's small text steps up to --green and the keyword to the darker red */
+.mc-deck .mc-card__desc,
+.mc-deck .mc-step__label,
+.mc-deck .mc-wait {
+  color: var(--green);
+}
+
+.mc-deck .mc-step b {
+  color: var(--accent-hover);
+}
+
+.mc-deck .mc-flow {
+  border-left-color: rgba(26, 45, 20, 0.35);
+}
+
+/* clip box for the card's content; the margin/padding pair leaves room
+   for the install button's pen line to wobble past its own edge */
+.mc-card__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: -6px;
+  padding: 6px;
+  overflow: hidden;
+  transition: opacity 350ms cubic-bezier(0.65, 0, 0.35, 1) 250ms;
+}
+
+/* side cards are outline only: no text */
+.mc-deck .mc-card:not([data-pos="active"]) .mc-card__body {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 250ms;
+}
+
+.mc-card__inner {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- One line above the deck --- */
+.mc-intro {
+  margin: 0 auto var(--space-8);
+  max-width: 40rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-hero);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--green-dark);
+  text-wrap: balance;
+}
+
+/* Floating icons: desktop shows them exactly as the homepage does. They
+   only shrink on tablets and phones (see those sections below).
+   floating-icons.js sets each icon's transform every frame; scale is a
+   separate property, so it stacks on top. */
+
+/* --- Sign-off: Jordan's own handwriting (assets/xoxo-jordan.png) --- */
+.mc-signoff {
+  display: block;
+  width: 250px;
+  height: auto;
+  margin: var(--space-16) auto 0;
+  rotate: -3deg;
+}
+
+/* --- Card: outline is sketched by drawablyCard --- */
+.mc-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  --drawably-width: 3;
+}
+
+.mc-card__top {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.mc-card__num {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-hero);
+  line-height: 1;
+  color: var(--red);
+}
+
+.mc-card__title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  color: var(--green-dark);
+  margin-bottom: var(--space-2);
+  text-wrap: balance;
+}
+
+.mc-card__desc {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--space-6);
+}
+
+/* --- Flow: when / send / tag, joined by a pen line down the left --- */
+.mc-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+  padding-left: var(--space-5);
+  border-left: 1.5px dashed var(--border);
+}
+
+.mc-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.mc-step::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--space-5) * -1 - 5px);
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  border: 1.5px solid var(--green-dark);
+}
+
+.mc-step__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.mc-step b {
+  font-weight: 700;
+  color: var(--red);
+}
+
+.mc-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-sm);
+  line-height: 1.5;
+}
+
+.mc-bubble__btn {
+  align-self: stretch;
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  font-weight: 700;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.mc-wait {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  padding-left: var(--space-2);
+}
+
+/* --- Install button: sketched by drawablyButton (solid) --- */
+.mc-install {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: var(--space-3) var(--space-6);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  --drawably-width: 2;
+}
+
+.mc-install.is-pending {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+/* ==============================
+   TOUCH: bigger tap area on the back link
+   ============================== */
+@media (hover: none), (pointer: coarse) {
+  .mc-back {
+    top: var(--space-3);
+    left: var(--space-3);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+  }
+}
+
+/* ==============================
+   TABLET (and small laptops): pieces pushed out toward the corners so
+   they clear the code field; a mid-width fan for the deck
+   ============================== */
+@media (min-width: 601px) and (max-width: 1099px) {
+  .mc-gate {
+    --piece: clamp(84px, min(15vw, 17vh), 150px);
+  }
+
+  .mc-piece--tl { left: 9%;   top: 15%; }
+  .mc-piece--tr { right: 9%;  top: 9%; }
+  .mc-piece--bl { left: 13%;  bottom: 11%; }
+  .mc-piece--br { right: 11%; bottom: 15%; }
+
+  .mc {
+    padding: var(--space-20) var(--space-6) var(--space-16);
+  }
+
+  .mc-deck {
+    max-width: 520px;
+    --x1: 0.3;
+    --x2: 0.52;
+  }
+
+  .mc-intro {
+    font-size: var(--text-4xl);
+  }
+
+  .mc-body .floating-icon {
+    scale: 0.7;
+  }
+
+  /* top row sits beside the header line: soften it so the words win */
+  .mc-body .floating-icons-layer .floating-icon:nth-child(-n + 4) {
+    filter: blur(2px) !important;
+    opacity: 0.55 !important;
+  }
+
+}
+
+/* ==============================
+   MOBILE
+   ============================== */
+@media (max-width: 600px) {
+  .mc-gate {
+    --piece: clamp(72px, 23vw, 110px);
+  }
+
+  .mc-piece--tl { left: 8%;   top: 15%; }
+  .mc-piece--tr { right: 9%;  top: 9%; }
+  .mc-piece--bl { left: 12%;  bottom: 15%; }
+  .mc-piece--br { right: 8%;  bottom: 20%; }
+
+  .mc {
+    padding: var(--space-20) var(--space-5) var(--space-12);
+  }
+
+  .mc-card {
+    padding: var(--space-6) var(--space-5) var(--space-5);
+  }
+
+  /* the top row of icons (esc key, computer and the two between) sits
+     behind the header line on a phone: they stay, but smaller, blurred
+     and fainter, so the sentence reads cleanly over them */
+  .mc-body .floating-icons-layer .floating-icon:nth-child(-n + 4) {
+    scale: 0.45;
+    filter: blur(3px) !important;
+    opacity: 0.45 !important;
+  }
+
+  /* narrower front card, tighter fan: the layers peek out at the screen edges */
+  .mc-deck {
+    max-width: 82vw;
+    --x1: 0.11;
+    --x2: 0.2;
+  }
+
+  .mc-intro {
+    font-size: var(--text-3xl);
+    margin-bottom: var(--space-6);
+  }
+
+  .mc-body .floating-icon {
+    scale: 0.55;
+  }
+
+  .mc-signoff {
+    width: 190px;
+    margin-top: var(--space-12);
+  }
+}
+
+/* ==============================
+   SHORT SCREENS (a phone on its side): small pieces tucked into the
+   corners, and a tighter code field, so nothing overlaps
+   ============================== */
+@media (max-height: 520px) {
+  .mc-gate {
+    --piece: clamp(56px, 22vh, 96px);
+  }
+
+  .mc-piece--tl { left: 7%;   top: 14%;    right: auto; bottom: auto; }
+  .mc-piece--tr { right: 7%;  top: 8%;     left: auto;  bottom: auto; }
+  .mc-piece--bl { left: 11%;  bottom: 10%; right: auto; top: auto; }
+  .mc-piece--br { right: 9%;  bottom: 14%; left: auto;  top: auto; }
+
+  .mc-gate__form {
+    gap: var(--space-2);
+  }
+
+  .mc-gate__field {
+    width: min(280px, 40vw);
+  }
+
+  .mc {
+    padding-top: var(--space-12);
+  }
+
+  /* a fixed footer would sit on top of the card when the screen is this short */
+  .hub-footer {
+    position: static;
+  }
+}
+
+/* ==============================
+   REDUCED MOTION: no float, no shake, no travel. The gate just fades.
+   ============================== */
+@media (prefers-reduced-motion: reduce) {
+  .mc-piece__body,
+  .mc-piece.is-shaking .mc-piece__body,
+  .mc-piece.is-seated .mc-piece__body,
+  .mc-gate.is-wrong .mc-gate__row {
+    animation: none;
+  }
+
+  .mc-piece,
+  .mc-piece.is-solving .mc-piece__body {
+    transition: opacity 400ms linear;
+  }
+
+  .mc.is-revealing {
+    animation: none;
+  }
+
+  .mc-deck.is-ready .mc-card,
+  .mc-card__body {
+    transition: none;
+  }
+}

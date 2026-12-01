@@ -36,4 +36,8 @@ Disallow: /admin.html
 Disallow: /campaigns
 Disallow: /campaigns.html
 
+# Disallow private ManyChat automations page (direct-link only)
+Disallow: /manychat-automations
+Disallow: /manychat-automations.html
+
 Sitemap: https://jordanwatkins.xyz/sitemap.xml
