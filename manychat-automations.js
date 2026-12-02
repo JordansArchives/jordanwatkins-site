@@ -170,6 +170,58 @@ function roughJigsaw(s, edges, o) {
 }
 
 /* ------------------------------------------------------------------
+   Ticket: a rectangle with a bite out of each corner and a row of
+   small bites down both short ends, walked clockwise.
+   ------------------------------------------------------------------ */
+function ticketPoints(w, h) {
+  const m = 3;                       // room for the pen stroke
+  const L = m, T = m, R = w - m, B = h - m;
+  const c = (B - T) * 0.12;          // corner bite
+  const n = 4;                       // bites down each end
+  const b = (B - T - 2 * c) / (n * 2.7);
+  const gap = (B - T - 2 * c - n * 2 * b) / (n + 1);
+  const arc = (cx, cy, r, a0, a1) => {
+    const out = [];
+    const steps = Math.max(5, Math.round(r * 0.8));
+    for (let k = 0; k <= steps; k++) {
+      const a = ((a0 + ((a1 - a0) * k) / steps) * Math.PI) / 180;
+      out.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    return out;
+  };
+  const pts = [];
+  pts.push(...sampleLine(L + c, T, R - c, T));
+  pts.push(...arc(R, T, c, 180, 90));
+  let y = T + c;
+  for (let i = 0; i < n; i++) {
+    pts.push(...sampleLine(R, y, R, y + gap, 4));
+    pts.push(...arc(R, y + gap + b, b, -90, -270));
+    y += gap + 2 * b;
+  }
+  pts.push(...sampleLine(R, y, R, B - c, 4));
+  pts.push(...arc(R, B, c, -90, -180));
+  pts.push(...sampleLine(R - c, B, L + c, B));
+  pts.push(...arc(L, B, c, 0, -90));
+  y = B - c;
+  for (let i = 0; i < n; i++) {
+    pts.push(...sampleLine(L, y, L, y - gap, 4));
+    pts.push(...arc(L, y - gap - b, b, 90, -90));
+    y -= gap + 2 * b;
+  }
+  pts.push(...sampleLine(L, y, L, T + c, 4));
+  pts.push(...arc(L, T, c, 90, 0));
+  return pts;
+}
+
+function roughTicket(w, h, o) {
+  const base = ticketPoints(w, h);
+  const rand = mulberry32(o.seed);
+  const amp = 0.9 * o.roughness;
+  const boil = (pts) => (o.boil && o.boilSeed !== undefined ? jitter(pts, mulberry32(o.boilSeed), o.boil) : pts);
+  return penPath(boil(jitter(base, rand, amp))) + penPath(boil(jitter(base, rand, amp * 1.4)));
+}
+
+/* ------------------------------------------------------------------
    Page: sketch everything behind the gate
    ------------------------------------------------------------------ */
 let pageReady = false;
@@ -212,8 +264,30 @@ function sketchPage() {
     }
     drawablyButton(el, { variant: 'solid' });
   });
-  // the promo code in the header is the same kind of button
-  document.querySelectorAll('.mc-code').forEach((el) => drawablyButton(el, { variant: 'solid' }));
+  // the promo ticket above the deck: paper fill, pen outline, tear line
+  const ticket = document.getElementById('mcTicket');
+  if (ticket) {
+    const stub = ticket.querySelector('.mc-ticket__stub');
+    sketch(
+      ticket,
+      [
+        { className: 'mc-fill', gen: roughTicket },
+        { className: 'mc-line', gen: roughTicket },
+        { className: 'mc-perf', gen: (w, h) => `M${stub.offsetWidth} ${(h * 0.14).toFixed(1)}L${stub.offsetWidth} ${(h * 0.86).toFixed(1)}` },
+      ],
+      { roughness: 1.1, boil: 0.4 }
+    );
+    // circled arrow at the tear-off end: up and to the right, the usual
+    // sign for "this opens another site"
+    sketch(
+      ticket.querySelector('.mc-ticket__go'),
+      [
+        { className: 'mc-go__ring', gen: (w, h, o) => roughCircle(w / 2, h / 2, Math.min(w, h) / 2 - 3, o) },
+        { className: 'mc-go__arrow', gen: (w, h, o) => roughArrow(w * 0.3, h * 0.7, w * 0.69, h * 0.31, o) },
+      ],
+      { roughness: 1, boil: 0.4 }
+    );
+  }
 }
 
 /* ------------------------------------------------------------------

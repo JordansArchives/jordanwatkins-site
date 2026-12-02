@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="vendor/drawably/style.css">
-<link rel="stylesheet" href="manychat-automations.css">
+<link rel="stylesheet" href="manychat-automations.css?v=6">
 
 <!-- Favicon -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='24' font-size='24' fill='%231a2d14'>J</text></svg>" type="image/svg+xml">
@@ -69,7 +69,19 @@
 
   <!-- Deck controls: one automation shows at a time. Arrows, the left and
        right keys, a swipe, or a click on a side card move through them. Outlines sketched by JS. -->
-  <p class="mc-intro">The exact workflows I use. Use code <a class="mc-code" href="https://manychat.com/creators?utm_source=influencer&amp;utm_medium=US&amp;utm_campaign=JordanWatkins&amp;utm_content=IG" target="_blank" rel="noopener noreferrer">JORDANWATKINS</a> for 30 days free.</p>
+  <a class="mc-ticket" id="mcTicket" href="https://manychat.com/creators?utm_source=influencer&amp;utm_medium=US&amp;utm_campaign=JordanWatkins&amp;utm_content=IG" target="_blank" rel="noopener noreferrer" aria-label="30 days of ManyChat free with code JORDANWATKINS. Opens ManyChat in a new tab.">
+    <span class="mc-ticket__stub" aria-hidden="true">
+      <span class="mc-ticket__bars"></span>
+      <span class="mc-ticket__serial">JORDANWATKINS</span>
+    </span>
+    <span class="mc-ticket__body">
+      <span class="mc-ticket__big">30 Days Free</span>
+      <span class="mc-ticket__small">Use code <strong>JORDANWATKINS</strong> for 30 days free</span>
+    </span>
+    <span class="mc-ticket__go" aria-hidden="true"></span>
+  </a>
+
+  <p class="mc-intro">The exact workflows I use.</p>
 
   <div class="mc-nav">
     <button type="button" class="mc-nav__arrow" id="mcPrev" aria-label="Previous automation"></button>
@@ -258,7 +270,7 @@
 <!-- Smooth cursor trail -->
 <script src="cursor-trail.js"></script>
 <!-- Gate, puzzle animation, sketched controls -->
-<script type="module" src="manychat-automations.js"></script>
+<script type="module" src="manychat-automations.js?v=6"></script>
 
 </body>
 </html>

@@ -449,20 +449,110 @@ html {
   text-wrap: balance;
 }
 
-/* Promo code in the header: a small sketched button, like Install */
-.mc-code {
-  display: inline-block;
-  vertical-align: 0.28em;
-  margin: 0 0.15em;
-  padding: 0.5em 0.9em;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.42em;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+/* --- Promo ticket above the deck: the whole thing is one link --- */
+.mc-ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 31rem);
+  margin: 0 auto var(--space-16);
+  color: var(--green-dark);
   text-decoration: none;
-  --drawably-width: 2;
+  rotate: -2deg;
+  transition: rotate 200ms steps(3, end), translate 200ms steps(3, end);
+  --drawably-width: 3;
+}
+
+.mc-ticket:hover,
+.mc-ticket:focus-visible {
+  rotate: 1deg;
+  translate: 0 -4px;
+}
+
+.mc-ticket:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 8px;
+}
+
+.mc-body .mc-ticket > .drawably-svg path.mc-fill {
+  fill: var(--bg-elevated);
+}
+
+/* the tear line between stub and ticket */
+.mc-body .mc-ticket > .drawably-svg path.mc-perf {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 6;
+}
+
+.mc-ticket__stub,
+.mc-ticket__body {
+  position: relative;
+  z-index: 1;
+}
+
+.mc-ticket__stub {
+  flex: 0 0 5.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-left: var(--space-3);
+}
+
+/* barcode, standing on its end like a real stub */
+.mc-ticket__bars {
+  width: 2rem;
+  height: 4.25rem;
+  background: repeating-linear-gradient(
+    180deg,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 8px,
+    currentColor 8px 11px, transparent 11px 12px,
+    currentColor 12px 13px, transparent 13px 15px,
+    currentColor 15px 17px, transparent 17px 20px
+  );
+}
+
+.mc-ticket__serial {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.mc-ticket__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-8) var(--space-6) var(--space-6);
+  text-align: left;
+}
+
+.mc-ticket__big {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-hero);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.mc-ticket__small {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  color: var(--green);
+  text-wrap: balance;
+}
+
+.mc-ticket__small strong {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--green-dark);
 }
 
 /* Floating icons: desktop shows them exactly as the homepage does. They
@@ -768,10 +858,124 @@ html {
   }
 }
 
-/* Phone: keep the promo code button big enough to tap */
+/* circled arrow on the right end of the ticket */
+.mc-ticket__go {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 3.25rem;
+  height: 3.25rem;
+  align-self: center;
+  margin-right: var(--space-8);
+  transition: translate 200ms steps(3, end);
+  --drawably-width: 2.5;
+}
+
+.mc-ticket:hover .mc-ticket__go,
+.mc-ticket:focus-visible .mc-ticket__go {
+  translate: 3px -3px;
+}
+
+.mc-ticket__body {
+  padding-right: var(--space-4);
+}
+
+/* Phone: the ticket shrinks to fit, text and stub with it */
 @media (max-width: 600px) {
-  .mc-code {
-    font-size: 0.5em;
-    padding: 0.6em 0.9em;
+  .mc-ticket {
+    margin-bottom: var(--space-12);
+  }
+
+  .mc-ticket__stub {
+    flex-basis: 4rem;
+    padding-left: var(--space-2);
+  }
+
+  .mc-ticket__bars {
+    width: 1.5rem;
+    height: 3.5rem;
+  }
+
+  .mc-ticket__body {
+    padding: var(--space-5) var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .mc-ticket__big {
+    font-size: clamp(1.75rem, 9.5vw, 2.5rem);
+  }
+
+  .mc-ticket__small {
+    font-size: var(--text-xs);
+  }
+
+  .mc-ticket__go {
+    flex-basis: 3rem;
+    height: 3rem;
+    margin-right: var(--space-6);
+    --drawably-width: 2.5;
+  }
+
+  .mc-ticket__body {
+    padding-right: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-ticket {
+    transition: none;
+  }
+}
+
+/* Breathing room around the ticket: clear of the home link above it,
+   and a wide gap before the header line. All sizes. */
+.mc-ticket {
+  margin-top: var(--space-12);
+  margin-bottom: var(--space-24);
+}
+
+@media (max-width: 1099px) {
+  .mc-ticket {
+    margin-top: var(--space-10);
+    margin-bottom: var(--space-20);
+  }
+}
+
+@media (max-width: 600px) {
+  .mc-ticket {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-16);
+  }
+}
+
+/* Phone: the ticket sits a quarter of the way down the first screen
+   (halfway between the top and the middle), with half the earlier gap
+   below it. 5rem = .mc top padding on phones, 3.75rem = half the ticket. */
+@media (max-width: 600px) {
+  .mc-ticket {
+    margin-top: max(2rem, calc(25svh - 5rem - 3.75rem));
+    margin-bottom: max(4rem, calc(25svh - 4.875rem));
+  }
+}
+
+/* Phone: a slimmer stub buys the headline some room next to the arrow */
+@media (max-width: 600px) {
+  .mc-ticket__stub {
+    flex-basis: 3.5rem;
+  }
+}
+
+/* Very narrow phones: everything on the ticket steps down a size */
+@media (max-width: 350px) {
+  .mc-ticket__stub {
+    flex-basis: 3rem;
+  }
+
+  .mc-ticket__big {
+    font-size: 1.5rem;
+  }
+
+  .mc-ticket__go {
+    flex-basis: 2.5rem;
+    height: 2.5rem;
+    margin-right: var(--space-5);
   }
 }
