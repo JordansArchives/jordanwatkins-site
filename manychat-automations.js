@@ -212,6 +212,8 @@ function sketchPage() {
     }
     drawablyButton(el, { variant: 'solid' });
   });
+  // the promo code in the header is the same kind of button
+  document.querySelectorAll('.mc-code').forEach((el) => drawablyButton(el, { variant: 'solid' }));
 }
 
 /* ------------------------------------------------------------------

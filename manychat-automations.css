@@ -449,6 +449,22 @@ html {
   text-wrap: balance;
 }
 
+/* Promo code in the header: a small sketched button, like Install */
+.mc-code {
+  display: inline-block;
+  vertical-align: 0.28em;
+  margin: 0 0.15em;
+  padding: 0.5em 0.9em;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.42em;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-decoration: none;
+  --drawably-width: 2;
+}
+
 /* Floating icons: desktop shows them exactly as the homepage does. They
    only shrink on tablets and phones (see those sections below).
    floating-icons.js sets each icon's transform every frame; scale is a
@@ -749,5 +765,13 @@ html {
   .mc-deck.is-ready .mc-card,
   .mc-card__body {
     transition: none;
+  }
+}
+
+/* Phone: keep the promo code button big enough to tap */
+@media (max-width: 600px) {
+  .mc-code {
+    font-size: 0.5em;
+    padding: 0.6em 0.9em;
   }
 }
